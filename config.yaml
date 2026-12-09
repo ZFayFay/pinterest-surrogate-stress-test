@@ -1,0 +1,32 @@
+# Fixed with the pre-registration. Changing a value after results exist needs a dated addendum in prereg.md.
+seed: 20261209
+data:
+  source: google/civil_comments (Hugging Face), CC0
+  score_train_rows: 300000      # used only to train the score model, never shown in the world
+  harm_threshold: 0.5           # item counts as "harmful-majority" if annotator fraction >= 0.5
+  target_item_prevalence: 0.015 # primary; robustness: 0.003 and 0.035
+world:
+  users_per_arm: 10000
+  days: 14                      # robustness: 28
+  mean_impressions_per_user_day: 20
+  activity_sigma: 1.0           # lognormal spread of user activity
+  popularity_sigma: 1.5         # lognormal spread of item popularity
+  taste_groups: 40
+  taste_sigma: 0.5              # user tilt toward high-harm content; robustness: 0, 0.25, 1.0
+  day_shock_sigma: 0.3          # daily item popularity shock, shared by both arms
+  day_shock_ar: 0.5
+surrogate:
+  bins: 10                      # equal width, as in the paper; robustness: 100 equal width, 10 quantile
+  calibration_labels: 10000     # PPSWOR, weight = impressions x score; robustness: 50000
+treatments:
+  aa: {}
+  edge_filter: {remove_score_at_or_above: 0.70}
+  midbin_filter: {remove_score_at_or_above: 0.75}
+  report_removal: {report_prob_coef: 0.6}     # P(reported) = 0.6 x annotator fraction; reported items removed
+  demotion: {gamma: 2.0}                      # exploratory: weight x (1 - score)^gamma
+labels:
+  new_label_budgets: [500, 2000, 10000]       # total across both arms
+replications:
+  primary: 400
+  robustness: 200
+alpha: 0.05
