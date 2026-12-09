@@ -130,3 +130,18 @@ relative change.
 
 H2a and H2b fail (ratios near 1) and H3a fails (sign test near 5% at every taste spread).
 I will say so plainly if that is the result.
+
+## Addendum 1 (2026-12-09, after data preparation, before any experiment code existed)
+
+Seen so far: only the item table (score distribution and annotator fractions by score bin). No experiment has been simulated.
+
+1. Prevalence. The estimand is the mean annotator fraction. Thinning only the harmful-majority items to 1.5%
+   left that mean at 6.4%, because many items have a small non-zero fraction. That is far above the paper's
+   1 to 4% range. Change: thin every item with a non-zero fraction, at one common rate, so the mean annotator
+   fraction is about 1.5% (robustness: 0.3% and 3.5%). The hypotheses do not change.
+2. Item pool. Each replication uses a fixed random pool of 300,000 items, to keep run time practical.
+3. Calibration sampling. Draws are with replacement, so the Hansen-Hurwitz estimator is exact, with weight
+   impressions x max(score, 0.01). The floor stops near-zero scores from producing huge weights.
+   The paper samples without replacement from a far larger population, where the two are close.
+4. User taste. The taste axis is the standardized logit of 0.5 x score + 0.5 x annotator fraction.
+5. Labels belong to items. An item gets one judge label per replication, shared by every method that samples it.
