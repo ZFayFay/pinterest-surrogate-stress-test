@@ -41,7 +41,10 @@ class World:
         self.cell_tilt = np.exp(np.outer(self.tilts, cell_axis))                # G x C
 
     def mult(self, treat, rng):
-        t = CFG["treatments"][treat]
+        treat, _, strength = treat.partition(":")
+        t = dict(CFG["treatments"][treat])
+        if strength:
+            t[{"report_removal": "report_prob_coef", "demotion": "gamma"}[treat]] = float(strength)
         m = np.ones(self.n)
         if treat in ("edge_filter", "midbin_filter"):
             m[self.score >= t["remove_score_at_or_above"]] = 0.0
@@ -146,6 +149,12 @@ def analyse(W, ctl, trt, Y, cal, bins, rng, budgets):
     bs = terms[rng.integers(0, len(terms), (500, len(terms)))].mean(1)
     lo, hi = np.percentile(bs, [2.5, 97.5])
     out["m3_gap"] = gap
+    # Addendum 2: user-level variance. gap = mean_T(h) - mean_C(h), h_i = m_i (Y_i - f_i) / (n p_i)
+    h = np.bincount(s_cal, weights=(Y[s_cal] - f[s_cal]) / p_cal[s_cal], minlength=W.n) / len(s_cal)
+    vh = sum(ratio_var(*arm_user_stats(it, us, h, W.U))[1] for it, us in ((ci, cu), (ti, tu)))
+    v3lab = terms.var(ddof=1) / len(terms)
+    out["m3_p_user"] = 2 * stats.norm.sf(abs(gap) / np.sqrt(vh))
+    out["m3_p_cons"] = 2 * stats.norm.sf(abs(gap) / np.sqrt(vh + v3lab))
     out["m3_alarm"] = float(lo > 0 or hi < 0)
     # M4 targeted labels and M5 uniform labels with PPI
     fq = np.clip(f, 1e-4, 1 - 1e-4)
@@ -158,6 +167,12 @@ def analyse(W, ctl, trt, Y, cal, bins, rng, budgets):
         out[f"m4_{n}"] = est
         out[f"m4_{n}_p"] = 2 * stats.norm.sf(abs(est) / np.sqrt(v_user + v_lab))
         out[f"m4_{n}_pos"] = float(Y[s].sum())
+        # Addendum 2: est = mean_T(g) - mean_C(g), g_i = f_i + m_i (Y_i - f_i) / (n q_i)
+        g = f + np.bincount(s, weights=(Y[s] - f[s]) / q[s], minlength=W.n) / n
+        vg = sum(ratio_var(*arm_user_stats(it, us, g, W.U))[1] for it, us in ((ci, cu), (ti, tu)))
+        out[f"m4_{n}_p_user"] = 2 * stats.norm.sf(abs(est) / np.sqrt(vg))
+        out[f"m4_{n}_p_cons"] = 2 * stats.norm.sf(abs(est) / np.sqrt(vg + v_lab))
+        out[f"m4_{n}_se_cons"] = np.sqrt(vg + v_lab)
         h = n // 2
         arm = []
         for it in (ci, ti):
@@ -179,6 +194,7 @@ def run(world_path, reps, seed, o, treats=TREATS, start=0):
     bins = bin_index(W.score, scheme, edges); nb = {"eq10": 10, "eq100": 100, "q10": 10}[scheme]
     n_cal = o.get("calibration_labels", CFG["surrogate"]["calibration_labels"])
     budgets = CFG["labels"]["new_label_budgets"]
+    treats = o.get("treats", treats)
     rows = []
     t0 = time.time()
     for r in range(start, start + reps):

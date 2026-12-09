@@ -145,3 +145,30 @@ Seen so far: only the item table (score distribution and annotator fractions by 
    The paper samples without replacement from a far larger population, where the two are close.
 4. User taste. The taste axis is the standardized logit of 0.5 x score + 0.5 x annotator fraction.
 5. Labels belong to items. An item gets one judge label per replication, shared by every method that samples it.
+
+## Addendum 2 (2026-12-09, after the first full run of 400 replications)
+
+The first full run is kept as it was in `results/first_pass/`. Its verdicts stand: H1 pass, H2a fail,
+H2b fail, H3a pass, H3b pass, H4 fail, H5 fail. Nothing below changes them.
+
+What I saw. The two label-based methods alarmed too often with no real change: M3 14%, M4 12% (n = 2,000).
+
+Cause. Their standard errors counted label sampling plus the user-level variance of the surrogate.
+They left out the user-level variance of the correction itself. Both estimates can be written as a
+difference of two arm means of an item-level value g:
+- M4: g_i = f_i + m_i (Y_i - f_i) / (n q_i), where m_i is how many times item i was drawn.
+- M3 gap: h_i = m_i (Y_i - f_i) / (n_cal p_i).
+So the same user-cluster formula used for M2 applies, with g or h in place of f.
+
+Change, post hoc. Tests for M3 and M4 use that user-level variance (the correct one when there is no
+real change). A conservative version that adds label-sampling variance on top is reported next to it.
+I checked the change on the first 140 replications before running the rest, so this is a correction
+made after seeing results. I report the corrected rates as post hoc and I do not re-score H4 or H5.
+
+Reproducibility check: the rerun reproduces every first-pass number exactly (same seeds, max difference 0).
+
+Also fixed now, before the robustness runs:
+- Robustness runs use four treatments (A/A, edge filter, mid-bin filter, report removal). Demotion stays in the primary run only.
+- The early 60-replication look at taste spread 0 and 0.25 is replaced by full 200-replication runs with new draws.
+- Small-effect runs (exploratory): report removal with coefficient 0.07 and 0.03, demotion with gamma 0.035 and 0.014,
+  sized from a 3-replication trial to land near 5% and 2% relative change. 200 replications.
