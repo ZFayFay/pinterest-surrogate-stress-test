@@ -1,0 +1,8 @@
+== primary 400
+H1 PASS {'value': 1.0636, 'ci': [1.0578, 1.0698]}
+H2a FAIL {'value': 1.0526, 'ci': [1.0466, 1.0585]}
+H2b FAIL {'value': 0.5719, 'ci': [0.5685, 0.5752]}
+H3a PASS {'value': 0.75, 'ci': [0.7075, 0.7925]}
+H3b PASS {'value': 0.055, 'ci': [0.0325, 0.0775]}
+H4 FAIL {'power_report_removal': 0.995, 'false_alarm_aa': 0.1425}
+H5 FAIL {'rmse_m1': 0.0051, 'rmse_m4': 0.0012, 'rmse_m5': 0.0064, 'aa_false_alarm_m4': 0.115, 'a': True, 'b': True, 'c': False}

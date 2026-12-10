@@ -40,10 +40,15 @@ def summarise(df, rng, budgets):
                 m["ratio_ci"] = boot(lambda s: s[col].mean() / s.oracle.mean(), d[[col, "oracle"]], rng)
             r["methods"][k] = m
         tests = {"m1_sign_test": "m1_p", "m2_user_level": "m2_p"} | {f"m4_{n}": f"m4_{n}_p" for n in budgets} | {f"m5_{n}": f"m5_{n}_p" for n in budgets}
+        # addendum 2 (post hoc): user-level variance, and the conservative version
+        tests |= {"m3_alarm_user": "m3_p_user", "m3_alarm_cons": "m3_p_cons"}
+        tests |= {f"m4_{n}_user": f"m4_{n}_p_user" for n in budgets} | {f"m4_{n}_cons": f"m4_{n}_p_cons" for n in budgets}
         r["reject_rate"] = {}
         for k, col in tests.items():
             p, ci = rate_ci(d[col] < A, rng); r["reject_rate"][k] = {"rate": p, "ci": ci}
         p, ci = rate_ci(d.m3_alarm, rng); r["reject_rate"]["m3_alarm"] = {"rate": p, "ci": ci}
+        r["m1_bias_ci"] = boot(lambda z: (z.m1 - z.oracle).mean(), d[["m1", "oracle"]], rng)
+        r["m2_se_mean"] = float(d.m2_se.mean()); r["oracle_delta_sd"] = float(d.oracle.std())
         r["m4_positive_labels"] = {str(n): float(d[f"m4_{n}_pos"].mean()) for n in budgets}
         out[t] = r
     return out
@@ -72,6 +77,18 @@ def hypotheses(s):
     return H
 
 
+def decision_table(res):
+    """Per-year counts under labeled assumptions (config.yaml: decision). Rates come from the runs."""
+    D = CFG["decision"]; n0 = D["experiments_per_year"] * D["share_with_no_real_change"]
+    out = {"assumptions": D, "no_change_experiments": n0, "false_alarms_per_year": {}}
+    for name, label in (("taste0", "no persistence (taste spread 0)"), ("taste025", "taste spread 0.25"),
+                        ("primary", "taste spread 0.5 (primary)"), ("taste1", "taste spread 1.0")):
+        if name in res:
+            rr = res[name]["summary"]["aa"]["reject_rate"]
+            out["false_alarms_per_year"][label] = {k: round(n0 * rr[k]["rate"], 1) for k in ("m1_sign_test", "m2_user_level", "m4_2000_user")}
+    return out
+
+
 def main():
     rng = np.random.default_rng(CFG["seed"])
     budgets = CFG["labels"]["new_label_budgets"]
@@ -79,11 +96,17 @@ def main():
     names = sorted({os.path.basename(f).rsplit("_", 1)[0] for f in glob.glob(os.path.join(ROOT, "results", "runs", "*.parquet"))})
     for name in names:
         s = summarise(load(name), rng, budgets)
-        res[name] = {"summary": s, "hypotheses": hypotheses(s)}
+        res[name] = {"summary": s}
+        if "edge_filter" in s:
+            res[name]["hypotheses"] = hypotheses(s)
+    fp = os.path.join(ROOT, "results", "first_pass", "results.json")
+    if os.path.exists(fp):
+        res["first_pass_verdicts"] = {k: v["pass"] for k, v in json.load(open(fp))["primary"]["hypotheses"].items()}
+    res["decision_table"] = decision_table(res)
     json.dump(res, open(os.path.join(ROOT, "results.json"), "w"), indent=1)
     for name in names:
-        print("==", name)
-        for k, v in res[name]["hypotheses"].items():
+        print("==", name, res[name]["summary"]["aa"]["replications"])
+        for k, v in res[name].get("hypotheses", {}).items():
             print(k, "PASS" if v["pass"] else "FAIL", {a: (round(b, 4) if isinstance(b, float) else [round(c, 4) for c in b] if isinstance(b, list) else b) for a, b in v.items() if a not in ("rule", "pass")})
 
 

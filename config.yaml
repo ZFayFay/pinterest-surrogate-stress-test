@@ -30,3 +30,6 @@ replications:
   primary: 400
   robustness: 200
 alpha: 0.05
+decision:                       # used only for the per-year illustration; not part of any hypothesis
+  experiments_per_year: 400     # from the Pinterest post: about 400 experiments a year affect prevalence
+  share_with_no_real_change: 0.5  # my assumption, not a Pinterest number
