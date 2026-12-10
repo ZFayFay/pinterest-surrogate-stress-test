@@ -31,6 +31,7 @@ Text stands in for images, annotators for the LLM judge.
 
 - Calibration error mostly cancels in a difference. The surrogate was within about 6% on every score-driven treatment, including a filter threshold inside a bin, which I predicted would break it.
 - Equal-width bins matter. They keep the high-score tail in separate bins.
+- The paper's own filter experiment shows the surrogate's reduction larger than the labeled one (-1.03 against -0.70 points, numbers marked illustrative), the same direction as the overstatement found here.
 - The paper states the key assumption itself (the score-to-prevalence mapping holds across arms) and separates levels from deltas.
 
 ## Pre-registered hypotheses
@@ -47,7 +48,7 @@ Rules were committed before any experiment code ([prereg.md](prereg.md), first c
 | H4 | Label reuse flags report removal (>= 50%) with A/A alarms <= 7.5% | 100% power, 14% A/A | **Fail** |
 | H5 | Targeted labels: half the error of the surrogate and of random labels, A/A alarms <= 7.5% | error 23% of surrogate, 18% of random; 12% A/A | **Fail** |
 
-H2b failed on my own threshold: I predicted below 0.50 and got 0.57. H4 and H5 failed on false alarms. Cause and correction are in Addendum 2 of the pre-registration: my standard errors left out the user-level variance of the label correction. With it, A/A alarm rates are 5.2% (label reuse) and 3.5% (targeted, 2,000 labels). That correction was made after seeing results, so the verdicts above stay as they are. The first run is kept in `results/first_pass/`.
+H2b failed on my own threshold: I predicted below 0.50 and got 0.57. The report-removal ratio depends on settings I chose (range 0.34 to 0.66 across the robustness rows below); the direction is the result. H4 and H5 failed on false alarms. Cause and correction are in Addendum 2 of the pre-registration: my standard errors left out the user-level variance of the label correction. With it, A/A alarm rates are 5.2% (label reuse) and 3.5% (targeted, 2,000 labels). That correction was made after seeing results, so the verdicts above stay as they are. For the targeted method the corrected standard error is conservative, about 38% wider than the spread of the estimate across A/A runs, because the sampling weights depend on the experiment's own impressions. Its false-alarm rate is therefore safe, and its power in the small-effects table is understated. For label reuse the corrected standard error matches the spread. The first run is kept in `results/first_pass/`.
 
 ## Error on the difference, by method
 
@@ -124,6 +125,8 @@ Assumptions, mine: 400 prevalence-relevant experiments a year (from the Pinteres
 - Scale alone does not settle the sign-test question: with more users per arm, the persistent gap between arms and the daily noise both shrink at the same rate. What matters is how much a user's exposure varies day to day compared with how much users differ from each other.
 - How often real treatments act outside the score (reports, hashes, new classifiers, policy rules).
 - Real prevalence, real judge error, images instead of text.
+- Whether label reuse and targeted labels survive a long-tail catalog. Both need per-item exposure differences. Here a fixed pool of 300,000 items gets about 9 impressions per item per arm; with billions of items and daily churn they would be much noisier.
+- Every simulated user is active every day with a fixed taste. Real churn and drift would lower the sign-test alarm rate by an amount I cannot estimate.
 
 A result that would have made me say the method is fine as published: report-removal ratio near 1 and sign-test alarms near 5% at every persistence level. The first did not happen. The second happened only with no persistence.
 
@@ -137,7 +140,7 @@ python -m pytest -q tests    # 6 tests, no download needed
 python pipeline/run_demo.py  # the calibration job, the metric and the user-level test as SQL (DuckDB)
 ```
 
-The full run is about 3,000 simulated experiments and takes a few hours on two cores. Seeds are fixed; a rerun reproduces `results.json`.
+The full run is about 2,600 replications (each with a control arm and four or five treatment arms) and takes a few hours on two cores. Seeds are fixed; a rerun reproduces `results.json`.
 
 | Path | What |
 |---|---|

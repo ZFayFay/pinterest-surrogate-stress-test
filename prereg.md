@@ -172,3 +172,13 @@ Also fixed now, before the robustness runs:
 - The early 60-replication look at taste spread 0 and 0.25 is replaced by full 200-replication runs with new draws.
 - Small-effect runs (exploratory): report removal with coefficient 0.07 and 0.03, demotion with gamma 0.035 and 0.014,
   sized from a 3-replication trial to land near 5% and 2% relative change. 200 replications.
+
+## Addendum 3 (2026-12-10, after an independent review of the finished work)
+
+No rerun; wording and one caveat.
+
+- The user-level variance in Addendum 2 is right for M3 (its weights are fixed before the experiment). For M4 it is conservative: the sampling
+  probabilities depend on the experiment's own impressions, and across the 400 A/A runs the standard error is wider than the observed spread of
+  the estimate. M4's A/A alarm rate is therefore safe and its reported power is understated. The exact figure is in the README.
+- "Quantile bins are the authors' stated next step" above refers to the blog post. The paper's future work lists adaptive, non-uniform and quantile buckets.
+- The pool is 1.8M comments (the train split), not 2M.
