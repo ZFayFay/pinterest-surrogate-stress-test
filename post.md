@@ -38,7 +38,7 @@ The sign test is the part I would most like to see checked on real traffic. In m
 
 How bad this is depends on how persistent users are, and that is a number I had to invent. With no persistence the sign test almost never alarmed (1%). With half my default it alarmed 44% of the time, with double, 88%. Double the persistence also pushed the surrogate's overstatement of the filter from 6% to 25%. I do not know where Pinterest sits on that scale.
 
-The paper reports one null experiment, a UI change, where the sign test correctly stayed quiet. It also reports an experiment where the sign test found a significant 4% reduction that a direct labeled comparison could not confirm, The authors read that as sensitivity, and they may be right. In my simulation a false alarm leaves the same trace, so I cannot tell the two apart from outside. Only an A/A study on real traffic can separate them.
+The paper reports one null experiment, a UI change, where the sign test correctly stayed quiet. It also reports an experiment where the sign test found a significant 4% reduction that a direct labeled comparison could not confirm. The authors read that as sensitivity, and they may be right. In my simulation a false alarm leaves the same trace, so I cannot tell the two apart from outside. Only an A/A study on real traffic can separate them.
 
 ## The fix I planned, and the one that won
 
