@@ -67,7 +67,7 @@ What moves the conclusions:
 
 - **User persistence** (taste spread) drives the sign-test result. It is my assumption, and it also changes prevalence, so those rows differ in more than one way. With no persistence the sign test is fine.
 - **Quantile bins** (10 deciles of item score) put the whole high-score tail in one bin, and the surrogate then sees {{q10}} of a filter's effect. The paper lists quantile buckets and finer tail buckets as separate future work; this result is about plain deciles only.
-- The surrogate overstates filter reductions by about {{edge_over}} when users are persistent, and not when they are not ({{edge0}}). Users who lose filtered content get replacements that are worse than their bin average.
+- The surrogate overstates filter reductions by about {{edge_over}} when users are persistent, and not when they are not ({{edge0}}). At taste spread 1.0 the overstatement reaches {{edge1}}, so H1 would fail there. Users who lose filtered content get replacements that are worse than their bin average.
 
 ## Small effects (exploratory)
 

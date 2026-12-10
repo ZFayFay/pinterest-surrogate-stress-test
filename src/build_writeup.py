@@ -22,9 +22,11 @@ V = dict(
     sign=pct(rej("primary", "aa", "m1_sign_test")), user=pct(rej("primary", "aa", "m2_user_level"), 1),
     sign0=pct(rej("taste0", "aa", "m1_sign_test")), sign025=pct(rej("taste025", "aa", "m1_sign_test")), sign1=pct(rej("taste1", "aa", "m1_sign_test")),
     sign28=pct(rej("days28", "aa", "m1_sign_test")),
+    edge1_over=pct(ratio("taste1", "edge_filter") - 1),
     edge0=f'{ratio("taste0", "edge_filter"):.2f}', edge1=f'{ratio("taste1", "edge_filter"):.2f}',
     rep0=f'{ratio("taste0", "report_removal"):.2f}', rep1=f'{ratio("taste1", "report_removal"):.2f}',
     ctl0=pct(R["taste0"]["summary"]["aa"]["control_prevalence"], 1), ctl1=pct(R["taste1"]["summary"]["aa"]["control_prevalence"], 1),
+    q10p=pct(ratio("binsq10", "edge_filter")),
     q10=f'{ratio("binsq10", "edge_filter"):.2f}', b100=f'{ratio("bins100", "report_removal"):.2f}',
     e1=pct(rel_rmse("report_removal", "m1")), e3=pct(rel_rmse("report_removal", "m3")),
     e4=pct(rel_rmse("report_removal", "m4_2000")), e5=pct(rel_rmse("report_removal", "m5_2000")),
@@ -37,6 +39,9 @@ V = dict(
     a3rep=pct(rej("primary", "report_removal", "m3_alarm_user")), a3edge=pct(rej("primary", "edge_filter", "m3_alarm_user")),
     npass=sum(v["pass"] for v in H.values()), nh=len(H),
 )
+import pandas as pd
+_w = pd.read_parquet(os.path.join(ROOT, "data", "world.parquet"), columns=["score"])
+V["q90"] = f'{_w.score.quantile(0.9):.2f}'
 SM = R["small"]["summary"]
 small_rows = []
 for t in ("report_removal:0.07", "report_removal:0.03", "demotion:0.035", "demotion:0.014"):
