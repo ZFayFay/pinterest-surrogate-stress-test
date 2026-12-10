@@ -28,7 +28,7 @@ def fig_ratio():
         ax.text(vi + 0.015, yi, f"{vi:.2f}", va="center", color=INK)
     ax.set_yticks(y); ax.set_yticklabels([r[1] for r in rows], color=INK)
     ax.set_xlim(0, 1.25); ax.set_xlabel("Surrogate reduction as a share of the true reduction")
-    ax.set_title("The surrogate sees score-driven changes, and about half of the other kind")
+    ax.set_title("The surrogate tracks score-driven changes and sees about half of the other kind")
     ax.xaxis.grid(True, color=GRID); ax.set_axisbelow(True)
     save(fig, "fig1_ratio.png")
 
@@ -44,11 +44,11 @@ def fig_false_alarms():
     ax.text(x[-1], sign[-1] - 6, "Sign test over days", color=A, ha="right", va="top", fontweight="bold")
     ax.text(x[-1], user[-1] + 9, "User-level test", color=B, ha="right", fontweight="bold")
     for xi, si in zip(x, sign):
-        ax.text(xi, si + 3, f"{si:.0f}%", ha="center", color=INK, fontsize=10)
+        ax.text(xi + (0.03 if xi == 0 else 0), si + (9 if xi == 0 else 3), f"{si:.0f}%", ha="center", color=INK, fontsize=10)
     ax.set_ylim(0, 108); ax.set_xticks(x)
     ax.set_xlabel("How strongly each user's content tilts toward or away from harmful items (simulated)")
     ax.set_ylabel("False alarms in A/A tests (%)")
-    ax.set_title("With no real change, the day-level test alarms more as users get more persistent")
+    ax.set_title("No real change: the day-level test alarms more as users persist")
     ax.yaxis.grid(True, color=GRID); ax.set_axisbelow(True)
     save(fig, "fig2_false_alarms.png")
 
