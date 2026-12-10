@@ -51,6 +51,7 @@ _se_user = _a.m4_2000.abs() / _st.norm.isf(_a.m4_2000_p_user / 2)          # sta
 V["m4_wide"] = pct(np.sqrt((_se_user ** 2).mean()) / _a.m4_2000.std() - 1)
 _rr = [ratio(k, "report_removal") for k in ("primary", "prev003", "prev035", "bins100", "taste0", "taste025", "taste1", "days28", "cal50k", "majority")]
 V["rep_lo"], V["rep_hi"] = f"{min(_rr):.2f}", f"{max(_rr):.2f}"
+V["rep_lo_p"], V["rep_hi_p"] = pct(min(_rr)), pct(max(_rr))
 SM = R["small"]["summary"]
 small_rows = []
 for t in ("report_removal:0.07", "report_removal:0.03", "demotion:0.035", "demotion:0.014"):
