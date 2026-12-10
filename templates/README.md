@@ -2,7 +2,9 @@
 
 An outside test of the method in Xu, O'Sullivan, Paek and Dobi, [Calibrate Globally, Measure Everywhere](https://arxiv.org/abs/2602.16111) (Pinterest, 2026): estimate the prevalence of harmful content in any A/B test arm from ten score bins and one global label sample, with no new labels per experiment.
 
-**Question.** When does that estimate get the treatment-minus-control difference wrong, does its day-level significance test keep its false-alarm rate, and what is the cheapest set of labels that repairs it?
+**Question.** When does that estimate get the treatment-minus-control difference wrong, does its day-level significance test keep its false-alarm rate, and what is the cheapest set of labels that closes the gap?
+
+No Pinterest data is used. The comments and annotations are real and public; users, impressions and treatments are simulated. Nothing here says anything about Pinterest's real experiments or decisions.
 
 **Answer on this data.** {{npass}} of {{nh}} pre-registered predictions passed.
 
@@ -23,7 +25,7 @@ An outside test of the method in Xu, O'Sullivan, Paek and Dobi, [Calibrate Globa
 | The relation between score and annotator votes | Users, impressions, days, every treatment |
 | | The "judge": one random annotator vote per item |
 
-No Pinterest data is used. Text stands in for images, annotators for the LLM judge. Nothing here says anything about Pinterest's real experiments or decisions.
+Text stands in for images, annotators for the LLM judge.
 
 ## What the authors got right
 
@@ -90,6 +92,7 @@ Assumptions, mine: 400 prevalence-relevant experiments a year (from the Pinteres
 ## What I cannot know from outside
 
 - How persistent real users' exposure is. One labeled A/A study would answer it.
+- Scale alone does not settle the sign-test question: with more users per arm, the persistent gap between arms and the daily noise both shrink at the same rate. What matters is how much a user's exposure varies day to day compared with how much users differ from each other.
 - How often real treatments act outside the score (reports, hashes, new classifiers, policy rules).
 - Real prevalence, real judge error, images instead of text.
 
